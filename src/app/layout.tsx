@@ -14,6 +14,9 @@ const jakarta = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  verification: {
+    google: "rrr0Hcd74YIZTbGJ_WgDiaxj8Nqzijob7LOJ5croAro",
+  },
   alternates: {
     canonical: "/",
   },
