@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { USCalculator } from "@/components/USCalculator";
 import { FaqAccordion } from "@/components/FaqAccordion";
-import { TAX_YEAR_US, TOP_US_STATE_SLUGS, US_COMBO_SALARIES } from "@/lib/seoData";
+import { SITE_URL, TAX_YEAR_US, TOP_US_STATE_SLUGS, US_COMBO_SALARIES } from "@/lib/seoData";
 import { calculateUSTax, US_STATES } from "@/lib/usTax";
 import { formatPercent, formatUSD } from "@/lib/format";
 
@@ -72,15 +72,26 @@ export default async function USStateDetailPage({
     },
   ];
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqs.map((f) => ({
-      "@type": "Question",
-      name: f.question,
-      acceptedAnswer: { "@type": "Answer", text: f.answer },
-    })),
-  };
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: faqs.map((f) => ({
+        "@type": "Question",
+        name: f.question,
+        acceptedAnswer: { "@type": "Answer", text: f.answer },
+      })),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+        { "@type": "ListItem", position: 2, name: "US States", item: `${SITE_URL}/us/states/` },
+        { "@type": "ListItem", position: 3, name: st.name, item: `${SITE_URL}/us/${slug}/` },
+      ],
+    },
+  ];
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-10 pb-20 space-y-12">

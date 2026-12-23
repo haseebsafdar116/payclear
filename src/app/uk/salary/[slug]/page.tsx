@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { UKCalculator } from "@/components/UKCalculator";
 import { FaqAccordion } from "@/components/FaqAccordion";
-import { TAX_YEAR_UK, UK_SALARY_TIERS } from "@/lib/seoData";
+import { SITE_URL, TAX_YEAR_UK, UK_SALARY_TIERS } from "@/lib/seoData";
 import { calculateUKTax } from "@/lib/ukTax";
 import { formatGBP, formatPercent } from "@/lib/format";
 
@@ -86,15 +86,26 @@ export default async function UKSalaryDetailPage({
     },
   ];
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqs.map((f) => ({
-      "@type": "Question",
-      name: f.question,
-      acceptedAnswer: { "@type": "Answer", text: f.answer },
-    })),
-  };
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: faqs.map((f) => ({
+        "@type": "Question",
+        name: f.question,
+        acceptedAnswer: { "@type": "Answer", text: f.answer },
+      })),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+        { "@type": "ListItem", position: 2, name: "UK Salaries", item: `${SITE_URL}/uk/salaries/` },
+        { "@type": "ListItem", position: 3, name: `${formatGBP(salary)} After Tax`, item: `${SITE_URL}/uk/salary/${slug}/` },
+      ],
+    },
+  ];
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-10 pb-20 space-y-12">

@@ -1,4 +1,4 @@
-export const SITE_URL = "https://payclear.io";
+export const SITE_URL = "https://payclear-flax.vercel.app";
 export const SITE_NAME = "PayClear";
 export const TAX_YEAR_UK = "2026/27";
 export const TAX_YEAR_US = "2026";
