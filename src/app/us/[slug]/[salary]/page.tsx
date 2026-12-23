@@ -1,0 +1,164 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { USCalculator } from "@/components/USCalculator";
+import { FaqAccordion } from "@/components/FaqAccordion";
+import { TAX_YEAR_US, TOP_US_STATE_SLUGS, US_COMBO_SALARIES } from "@/lib/seoData";
+import { calculateUSTax, US_STATES } from "@/lib/usTax";
+import { formatPercent, formatUSD } from "@/lib/format";
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  const params: { slug: string; salary: string }[] = [];
+  for (const stateSlug of TOP_US_STATE_SLUGS) {
+    for (const amt of US_COMBO_SALARIES) {
+      params.push({
+        slug: stateSlug,
+        salary: `${amt}-after-tax`,
+      });
+    }
+  }
+  return params;
+}
+
+function parseCombo(slug: string, salaryParam: string) {
+  if (!TOP_US_STATE_SLUGS.includes(slug)) return null;
+  const st = US_STATES.find((s) => s.slug === slug);
+  const amount = Number(salaryParam.replace("-after-tax", ""));
+  if (!st || !US_COMBO_SALARIES.includes(amount)) return null;
+  return { st, amount };
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string; salary: string }>;
+}): Promise<Metadata> {
+  const { slug, salary } = await params;
+  const combo = parseCombo(slug, salary);
+  if (!combo) return {};
+  const res = calculateUSTax({
+    annualGross: combo.amount,
+    stateCode: combo.st.code,
+    filingStatus: "single",
+    k401Percent: 0,
+    annualHealthDeduction: 0,
+  });
+  return {
+    title: `${formatUSD(combo.amount)} After Tax in ${combo.st.name} (${TAX_YEAR_US})`,
+    description: `${formatUSD(combo.amount)} in ${combo.st.name} (${TAX_YEAR_US}) leaves ${formatUSD(res.takeHomePay)}/yr (${formatUSD(res.takeHomePay / 26)} bi-weekly) after tax.`,
+    alternates: { canonical: `/us/${slug}/${salary}/` },
+  };
+}
+
+export default async function USStateSalaryComboPage({
+  params,
+}: {
+  params: Promise<{ slug: string; salary: string }>;
+}) {
+  const { slug, salary } = await params;
+  const combo = parseCombo(slug, salary);
+  if (!combo) notFound();
+
+  const { st, amount } = combo;
+  const res = calculateUSTax({
+    annualGross: amount,
+    stateCode: st.code,
+    filingStatus: "single",
+    k401Percent: 0,
+    annualHealthDeduction: 0,
+  });
+
+  const txCompare = calculateUSTax({
+    annualGross: amount,
+    stateCode: "TX",
+    filingStatus: "single",
+    k401Percent: 0,
+    annualHealthDeduction: 0,
+  });
+
+  const faqs = [
+    {
+      question: `How much is ${formatUSD(amount)} a year after tax in ${st.name}?`,
+      answer: `For a single W-2 employee in ${st.name} (${TAX_YEAR_US}), ${formatUSD(amount)} gross leaves approximately ${formatUSD(res.takeHomePay)} per year (${formatUSD(res.takeHomePay / 12)}/mo or ${formatUSD(res.takeHomePay / 26)} bi-weekly) after taxes.`,
+    },
+    {
+      question: `How much ${st.name} state income tax do I pay on ${formatUSD(amount)}?`,
+      answer:
+        st.type === "none"
+          ? `${st.name} has $0 state personal income tax on wages.`
+          : `Estimated ${st.name} state income tax on ${formatUSD(amount)} is about ${formatUSD(res.stateTax)} per year. Compared to a 0%-tax state like Texas (${formatUSD(txCompare.takeHomePay)}/yr take-home), the difference is roughly ${formatUSD(Math.abs(txCompare.takeHomePay - res.takeHomePay))}/yr.`,
+    },
+  ];
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.question,
+      acceptedAnswer: { "@type": "Answer", text: f.answer },
+    })),
+  };
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-10 pb-20 space-y-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
+      <nav className="text-xs font-medium text-slate-500 flex items-center gap-2">
+        <Link href="/" className="hover:text-emerald-600">Home</Link>
+        <span>/</span>
+        <Link href="/us/states/" className="hover:text-emerald-600">US States</Link>
+        <span>/</span>
+        <Link href={`/us/${st.slug}-paycheck-calculator/`} className="hover:text-emerald-600">{st.name}</Link>
+        <span>/</span>
+        <span className="text-slate-900 dark:text-white font-semibold">{formatUSD(amount)}</span>
+      </nav>
+
+      <div className="max-w-3xl space-y-3">
+        <span className="inline-flex px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
+          🇺🇸 {st.name} ({st.code}) · {TAX_YEAR_US}
+        </span>
+        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          {formatUSD(amount)} After Tax in {st.name}
+        </h1>
+        <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300">
+          On a <strong className="tabular-nums">{formatUSD(amount)}</strong> salary in {st.name}, your baseline single W-2 take-home pay is{" "}
+          <strong className="text-emerald-600 dark:text-emerald-400 tabular-nums">{formatUSD(res.takeHomePay)}/yr</strong> (
+          <strong className="tabular-nums">{formatUSD(res.takeHomePay / 26)}</strong> bi-weekly) with an effective total tax rate of{" "}
+          <strong className="tabular-nums">{formatPercent(res.effectiveTaxRate)}</strong>.
+        </p>
+      </div>
+
+      <USCalculator initialSalary={amount} initialStateCode={st.code} />
+
+      <section className="space-y-4">
+        <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
+          Other Salaries in {st.name}
+        </h2>
+        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2.5">
+          {US_COMBO_SALARIES.filter((s) => s !== amount).map((amt) => (
+            <Link
+              key={amt}
+              href={`/us/${st.slug}/${amt}-after-tax/`}
+              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 px-3 py-2.5 text-center text-sm font-bold text-slate-900 dark:text-white hover:border-emerald-500 tabular-nums"
+            >
+              {formatUSD(amt)}
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="max-w-3xl space-y-4">
+        <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
+          {formatUSD(amount)} in {st.name} — FAQs
+        </h2>
+        <FaqAccordion items={faqs} />
+      </section>
+    </div>
+  );
+}
