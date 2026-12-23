@@ -1,0 +1,26 @@
+# PayClear
+
+> Free, fast, zero-clutter UK (2026/27) and US (2026) take-home pay, salary, hourly, IR35, and job offer comparison calculators.
+
+Live URL: https://payclear-flax.vercel.app
+GitHub: https://github.com/haseebsafdar116/payclear
+
+## Key Calculators
+- [UK & US Homepage Switcher](https://payclear-flax.vercel.app/): Instant interactive calculator with SVG Donut Chart, frequency switcher, PDF export, and shareable URLs.
+- [UK Salary Calculator (2026/27)](https://payclear-flax.vercel.app/uk/salary-calculator/): Income Tax (England/Wales/NI & Scotland 6-band), Personal Allowance taper (£100k–£125k), Class 1 NI, Pension (Salary Sacrifice vs Net Pay), Student Loans (Plans 1, 2, 4, 5 & Postgrad), and Bonus.
+- [UK IR35 Contractor Calculator](https://payclear-flax.vercel.app/uk/ir35-calculator/): Compares Outside IR35 (Limited Company director salary, Corporation Tax, Dividend Tax) vs Inside IR35 (Umbrella Company).
+- [US Paycheck Calculator (2026)](https://payclear-flax.vercel.app/us/paycheck-calculator/): 2026 Federal brackets, all 50 US states + DC, Filing Status, W-2 vs 1099 Self-Employed, Pre-tax 401(k), Health Insurance, and FICA.
+- [Offer A vs Offer B Compare](https://payclear-flax.vercel.app/compare/): Side-by-side comparison across US states or UK regions.
+
+## Programmatic Directories
+- [UK Salaries After Tax (£18k–£200k)](https://payclear-flax.vercel.app/uk/salaries/): 35 pre-rendered UK salary pages with England vs Scotland breakdown and FAQs.
+- [UK Hourly Wages (£12.21/hr–£50/hr)](https://payclear-flax.vercel.app/uk/hourly/): 13 hourly-to-salary breakdown pages.
+- [All 50 US State Paycheck Calculators](https://payclear-flax.vercel.app/us/states/): 51 state/DC pages plus 96 State + Salary combo pages for the top 12 US states.
+- [US Hourly Wages ($15/hr–$100/hr)](https://payclear-flax.vercel.app/us/hourly/): 14 hourly-to-salary breakdown pages.
+
+## Trust & Methodology
+- [Tax Methodology & Official Sources](https://payclear-flax.vercel.app/methodology/): GOV.UK & IRS.gov references.
+- [About](https://payclear-flax.vercel.app/about/)
+- [Privacy Policy](https://payclear-flax.vercel.app/privacy/)
+- [Disclaimer](https://payclear-flax.vercel.app/disclaimer/)
+- [XML Sitemap (223 URLs)](https://payclear-flax.vercel.app/sitemap.xml)
