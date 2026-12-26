@@ -35,6 +35,7 @@ export function Footer() {
             <ul className="space-y-2 text-sm text-slate-600 dark:text-slate-300">
               <li><Link href="/uk/salary-calculator/" className="hover:text-emerald-600 transition-colors">UK Salary Calculator</Link></li>
               <li><Link href="/uk/ir35-calculator/" className="hover:text-emerald-600 transition-colors">IR35 Contractor Tool</Link></li>
+              <li><Link href="/uk/100k-tax-trap/" className="hover:text-emerald-600 transition-colors">£100k Tax Trap Guide</Link></li>
               <li><Link href="/uk/hourly/" className="hover:text-emerald-600 transition-colors">UK Hourly to Salary</Link></li>
               <li><Link href="/uk/salaries/" className="hover:text-emerald-600 transition-colors">Salaries After Tax Directory</Link></li>
               <li><Link href="/uk/salary/50000-after-tax/" className="hover:text-emerald-600 transition-colors">£50,000 After Tax</Link></li>
@@ -47,6 +48,7 @@ export function Footer() {
             </h3>
             <ul className="space-y-2 text-sm text-slate-600 dark:text-slate-300">
               <li><Link href="/us/paycheck-calculator/" className="hover:text-emerald-600 transition-colors">US Paycheck Calculator</Link></li>
+              <li><Link href="/us/100k-salary-by-state/" className="hover:text-emerald-600 transition-colors">$100k by State Ranking</Link></li>
               <li><Link href="/us/hourly/" className="hover:text-emerald-600 transition-colors">US Hourly to Salary</Link></li>
               <li><Link href="/us/states/" className="hover:text-emerald-600 transition-colors">All 50 State Tax Pages</Link></li>
               <li><Link href="/us/texas/100000-after-tax/" className="hover:text-emerald-600 transition-colors">$100k in Texas</Link></li>

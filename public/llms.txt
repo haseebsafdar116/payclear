@@ -9,6 +9,8 @@ GitHub: https://github.com/haseebsafdar116/payclear
 - [UK & US Homepage Switcher](https://payclear-flax.vercel.app/): Instant interactive calculator with SVG Donut Chart, frequency switcher, PDF export, and shareable URLs.
 - [UK Salary Calculator (2026/27)](https://payclear-flax.vercel.app/uk/salary-calculator/): Income Tax (England/Wales/NI & Scotland 6-band), Personal Allowance taper (£100k–£125k), Class 1 NI, Pension (Salary Sacrifice vs Net Pay), Student Loans (Plans 1, 2, 4, 5 & Postgrad), and Bonus.
 - [UK IR35 Contractor Calculator](https://payclear-flax.vercel.app/uk/ir35-calculator/): Compares Outside IR35 (Limited Company director salary, Corporation Tax, Dividend Tax) vs Inside IR35 (Umbrella Company).
+- [UK £100k Tax Trap Guide](https://payclear-flax.vercel.app/uk/100k-tax-trap/): Escape the 60%/62% marginal tax zone between £100,000 and £125,140 using salary sacrifice pension.
+- [US $100k Salary by State Ranking (2026)](https://payclear-flax.vercel.app/us/100k-salary-by-state/): All 50 US states + DC ranked from highest to lowest take-home pay on $100,000.
 - [US Paycheck Calculator (2026)](https://payclear-flax.vercel.app/us/paycheck-calculator/): 2026 Federal brackets, all 50 US states + DC, Filing Status, W-2 vs 1099 Self-Employed, Pre-tax 401(k), Health Insurance, and FICA.
 - [Offer A vs Offer B Compare](https://payclear-flax.vercel.app/compare/): Side-by-side comparison across US states or UK regions.
 

@@ -23,9 +23,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/contact/",
     "/uk/salary-calculator/",
     "/uk/ir35-calculator/",
+    "/uk/100k-tax-trap/",
     "/uk/salaries/",
     "/uk/hourly/",
     "/us/paycheck-calculator/",
+    "/us/100k-salary-by-state/",
     "/us/states/",
     "/us/hourly/",
   ].map((path) => ({

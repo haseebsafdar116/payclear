@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { USCalculator } from "@/components/USCalculator";
+import { DirectAnswerCard } from "@/components/DirectAnswerCard";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { SITE_URL, TAX_YEAR_US, TOP_US_STATE_SLUGS, US_COMBO_SALARIES } from "@/lib/seoData";
 import { calculateUSTax, US_STATES } from "@/lib/usTax";
@@ -131,20 +132,27 @@ export default async function USStateSalaryComboPage({
         <span className="text-slate-900 dark:text-white font-semibold">{formatUSD(amount)}</span>
       </nav>
 
-      <div className="max-w-3xl space-y-3">
+      <div className="max-w-3xl space-y-2">
         <span className="inline-flex px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
           🇺🇸 {st.name} ({st.code}) · {TAX_YEAR_US}
         </span>
         <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
           {formatUSD(amount)} After Tax in {st.name}
         </h1>
-        <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300">
-          On a <strong className="tabular-nums">{formatUSD(amount)}</strong> salary in {st.name}, your baseline single W-2 take-home pay is{" "}
-          <strong className="text-emerald-600 dark:text-emerald-400 tabular-nums">{formatUSD(res.takeHomePay)}/yr</strong> (
-          <strong className="tabular-nums">{formatUSD(res.takeHomePay / 26)}</strong> bi-weekly) with an effective total tax rate of{" "}
-          <strong className="tabular-nums">{formatPercent(res.effectiveTaxRate)}</strong>.
-        </p>
       </div>
+
+      <DirectAnswerCard
+        headline={`${formatUSD(amount)} Salary in ${st.name} (${TAX_YEAR_US})`}
+        answer={`For a single W-2 filer in ${st.name}, a ${formatUSD(amount)} salary leaves approximately ${formatUSD(res.takeHomePay)} per year (${formatUSD(res.takeHomePay / 12)}/month or ${formatUSD(res.takeHomePay / 26)} bi-weekly) after ${formatUSD(res.federalTax)} Federal tax, ${st.type === "none" ? "$0" : formatUSD(res.stateTax)} state tax, and ${formatUSD(res.ficaTotal)} FICA.`}
+        sourceLabel="IRS.gov"
+        sourceUrl="https://www.irs.gov/filing/federal-income-tax-rates-and-brackets"
+        stats={[
+          { label: "Annual Take-Home", value: formatUSD(res.takeHomePay), accent: true },
+          { label: "Monthly Net", value: formatUSD(res.takeHomePay / 12), accent: true },
+          { label: "Bi-Weekly Net", value: formatUSD(res.takeHomePay / 26) },
+          { label: "Eff. Tax Rate", value: formatPercent(res.effectiveTaxRate) },
+        ]}
+      />
 
       <USCalculator initialSalary={amount} initialStateCode={st.code} />
 

@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { USCalculator } from "@/components/USCalculator";
-import { TAX_YEAR_US, US_HOURLY_RATES } from "@/lib/seoData";
+import { DirectAnswerCard } from "@/components/DirectAnswerCard";
+import { FaqAccordion } from "@/components/FaqAccordion";
+import { SITE_URL, TAX_YEAR_US, US_HOURLY_RATES } from "@/lib/seoData";
 import { calculateUSTax } from "@/lib/usTax";
 import { formatPercent, formatUSD } from "@/lib/format";
 
@@ -36,8 +38,8 @@ export async function generateMetadata({
     annualHealthDeduction: 0,
   });
   return {
-    title: `${formatUSD(rate)}/hr After Tax US (${TAX_YEAR_US})`,
-    description: `${formatUSD(rate)}/hr equals ${formatUSD(gross)}/yr gross or ${formatUSD(res.takeHomePay / 26)} bi-weekly after federal and FICA taxes.`,
+    title: `${formatUSD(rate)}/hr After Tax (${TAX_YEAR_US}) — ${formatUSD(res.takeHomePay / 12)}/mo`,
+    description: `${formatUSD(rate)} an hour is ${formatUSD(gross)}/yr gross or ${formatUSD(res.takeHomePay / 12)}/month (${formatUSD(res.takeHomePay / 26)} bi-weekly) after federal & FICA taxes.`,
     alternates: { canonical: `/us/hourly/${slug}/` },
   };
 }
@@ -60,8 +62,53 @@ export default async function USHourlyDetailPage({
     annualHealthDeduction: 0,
   });
 
+  const caRes = calculateUSTax({
+    annualGross,
+    stateCode: "CA",
+    filingStatus: "single",
+    k401Percent: 0,
+    annualHealthDeduction: 0,
+  });
+
+  const faqs = [
+    {
+      question: `${formatUSD(rate)} an hour is how much a month after taxes?`,
+      answer: `Working 40 hours/week (2,080 hrs/year), ${formatUSD(rate)} an hour equals ${formatUSD(annualGross)} gross per year. In a 0% state-tax state (like Texas or Florida), your take-home pay is about ${formatUSD(res.takeHomePay / 12)} per month (${formatUSD(res.takeHomePay / 26)} bi-weekly) after Federal and FICA taxes. In California, it is roughly ${formatUSD(caRes.takeHomePay / 12)}/month.`,
+    },
+    {
+      question: `What is the annual salary for ${formatUSD(rate)} per hour?`,
+      answer: `${formatUSD(rate)} per hour full-time (40 hours/week, 52 weeks/year) equals ${formatUSD(annualGross)} per year before taxes. After Federal and FICA taxes, net annual take-home is about ${formatUSD(res.takeHomePay)} in a no-income-tax state.`,
+    },
+  ];
+
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: faqs.map((f) => ({
+        "@type": "Question",
+        name: f.question,
+        acceptedAnswer: { "@type": "Answer", text: f.answer },
+      })),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+        { "@type": "ListItem", position: 2, name: "US Hourly Wages", item: `${SITE_URL}/us/hourly/` },
+        { "@type": "ListItem", position: 3, name: `${formatUSD(rate)}/hr`, item: `${SITE_URL}/us/hourly/${slug}/` },
+      ],
+    },
+  ];
+
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-10 pb-20 space-y-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
       <nav className="text-xs font-medium text-slate-500 flex items-center gap-2">
         <Link href="/" className="hover:text-emerald-600">Home</Link>
         <span>/</span>
@@ -75,20 +122,35 @@ export default async function USHourlyDetailPage({
           🇺🇸 US Hourly Breakdown · {TAX_YEAR_US}
         </span>
         <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-          {formatUSD(rate)} an Hour Is How Much a Year After Tax?
+          {formatUSD(rate)} an Hour Is How Much a Month &amp; Year After Taxes?
         </h1>
-        <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300">
-          At 40 hours/week, <strong className="tabular-nums">{formatUSD(rate)}/hr</strong> is{" "}
-          <strong className="tabular-nums">{formatUSD(annualGross)}/yr gross</strong> — leaving roughly{" "}
-          <strong className="text-emerald-600 dark:text-emerald-400 tabular-nums">{formatUSD(res.takeHomePay / 26)} bi-weekly</strong> in a 0% state-tax state ({formatPercent(res.effectiveTaxRate)} effective tax). Select your state below:
-        </p>
       </div>
+
+      <DirectAnswerCard
+        headline={`${formatUSD(rate)}/hr Take-Home Summary (${TAX_YEAR_US})`}
+        answer={`At 40 hours/week, ${formatUSD(rate)} an hour equals ${formatUSD(annualGross)} per year gross. In a 0% state-tax state (Texas, Florida, Washington), you keep approximately ${formatUSD(res.takeHomePay / 12)} per month (${formatUSD(res.takeHomePay / 26)} bi-weekly or ${formatUSD(res.takeHomePay)} per year) after Federal and FICA taxes.`}
+        sourceLabel="IRS.gov"
+        sourceUrl="https://www.irs.gov/filing/federal-income-tax-rates-and-brackets"
+        stats={[
+          { label: "Annual Gross", value: formatUSD(annualGross) },
+          { label: "Monthly Net (0% State)", value: formatUSD(res.takeHomePay / 12), accent: true },
+          { label: "Bi-Weekly Net", value: formatUSD(res.takeHomePay / 26), accent: true },
+          { label: "Eff. Tax Rate", value: formatPercent(res.effectiveTaxRate) },
+        ]}
+      />
 
       <USCalculator initialSalary={annualGross} initialStateCode="TX" />
 
+      <section className="max-w-3xl space-y-4">
+        <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
+          {formatUSD(rate)}/hr After Tax — FAQs
+        </h2>
+        <FaqAccordion items={faqs} />
+      </section>
+
       <section className="space-y-4">
         <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">Other US Hourly Rates</h2>
-        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2.5">
           {US_HOURLY_RATES.filter((r) => r !== rate).map((r) => (
             <Link
               key={r}

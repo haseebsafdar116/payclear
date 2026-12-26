@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { UKCalculator } from "@/components/UKCalculator";
+import { DirectAnswerCard } from "@/components/DirectAnswerCard";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { SITE_URL, TAX_YEAR_UK, UK_SALARY_TIERS } from "@/lib/seoData";
 import { calculateUKTax } from "@/lib/ukTax";
@@ -124,19 +125,27 @@ export default async function UKSalaryDetailPage({
       </nav>
 
       {/* Hero Summary */}
-      <div className="max-w-3xl space-y-3">
+      <div className="max-w-3xl space-y-2">
         <span className="inline-flex px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
           🇬🇧 UK {TAX_YEAR_UK} Breakdown
         </span>
         <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
           {formatGBP(salary)} After Tax in the UK
         </h1>
-        <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300">
-          On a gross salary of <strong className="text-slate-900 dark:text-white tabular-nums">{formatGBP(salary)}</strong>, your baseline take-home pay is{" "}
-          <strong className="text-emerald-600 dark:text-emerald-400 tabular-nums">{formatGBP(eng.takeHomePay)}</strong> per year (
-          <strong className="tabular-nums">{formatGBP(eng.takeHomePay / 12)}</strong>/month). Adjust pension, student loans, and bonuses below.
-        </p>
       </div>
+
+      <DirectAnswerCard
+        headline={`${formatGBP(salary)} UK Take-Home Summary (${TAX_YEAR_UK})`}
+        answer={`On a ${formatGBP(salary)} annual salary in England, Wales, or Northern Ireland (no pension or student loan), your take-home pay is ${formatGBP(eng.takeHomePay)} per year (${formatGBP(eng.takeHomePay / 12)}/month or ${formatGBP(eng.takeHomePay / 52)}/week) after ${formatGBP(eng.incomeTax)} Income Tax and ${formatGBP(eng.nationalInsurance)} National Insurance.`}
+        sourceLabel="GOV.UK"
+        sourceUrl="https://www.gov.uk/income-tax-rates"
+        stats={[
+          { label: "Annual Take-Home", value: formatGBP(eng.takeHomePay), accent: true },
+          { label: "Monthly Net", value: formatGBP(eng.takeHomePay / 12), accent: true },
+          { label: "Scotland Net", value: formatGBP(sco.takeHomePay) },
+          { label: "Eff. Tax Rate", value: formatPercent(eng.effectiveTaxRate) },
+        ]}
+      />
 
       {/* Pre-rendered England vs Scotland Comparison */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
