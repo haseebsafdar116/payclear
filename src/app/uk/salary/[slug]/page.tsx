@@ -36,8 +36,9 @@ export async function generateMetadata({
     pensionType: "salary_sacrifice",
     studentLoan: "none",
   });
+  const shortK = `${(salary / 1000).toFixed(salary % 1000 === 0 ? 0 : 1)}k`;
   return {
-    title: `${formatGBP(salary)} After Tax UK (${TAX_YEAR_UK})`,
+    title: `£${shortK} After Tax UK (${TAX_YEAR_UK}) — ${formatGBP(eng.takeHomePay / 12)}/mo`,
     description: `${formatGBP(salary)} UK salary (${TAX_YEAR_UK}) leaves ${formatGBP(eng.takeHomePay)}/yr (${formatGBP(eng.takeHomePay / 12)}/mo) after Tax & NI.`,
     alternates: { canonical: `/uk/salary/${slug}/` },
   };

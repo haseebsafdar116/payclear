@@ -72,17 +72,26 @@ export default function RootLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "WebApplication",
-              name: SITE_NAME,
-              url: SITE_URL,
-              applicationCategory: "FinanceApplication",
-              operatingSystem: "Any",
-              offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-              description:
-                "Free UK (2026/27) and US (2026) take-home pay, salary, hourly, IR35, and job offer comparison calculators.",
-            }),
+            __html: JSON.stringify([
+              {
+                "@context": "https://schema.org",
+                "@type": "WebSite",
+                name: "PayClear Tax",
+                alternateName: "PayClear",
+                url: SITE_URL,
+              },
+              {
+                "@context": "https://schema.org",
+                "@type": "WebApplication",
+                name: "PayClear Tax",
+                url: SITE_URL,
+                applicationCategory: "FinanceApplication",
+                operatingSystem: "Any",
+                offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+                description:
+                  "Free UK (2026/27) and US (2026/2027 IRS) take-home pay, salary, hourly, IR35, and job offer comparison calculators.",
+              },
+            ]),
           }}
         />
         <Navbar />

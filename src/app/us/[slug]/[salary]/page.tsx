@@ -46,9 +46,10 @@ export async function generateMetadata({
     k401Percent: 0,
     annualHealthDeduction: 0,
   });
+  const shortK = `${Math.round(combo.amount / 1000)}k`;
   return {
-    title: `${formatUSD(combo.amount)} After Tax in ${combo.st.name} (${TAX_YEAR_US})`,
-    description: `${formatUSD(combo.amount)} in ${combo.st.name} (${TAX_YEAR_US}) leaves ${formatUSD(res.takeHomePay)}/yr (${formatUSD(res.takeHomePay / 26)} bi-weekly) after tax.`,
+    title: `$${shortK} After Tax ${combo.st.name} (${TAX_YEAR_US}) — ${formatUSD(res.takeHomePay / 12)}/mo`,
+    description: `${formatUSD(combo.amount)} in ${combo.st.name} (${TAX_YEAR_US}) leaves ${formatUSD(res.takeHomePay)}/yr, ${formatUSD(res.takeHomePay / 12)}/mo, or ${formatUSD(res.takeHomePay / 26)} biweekly.`,
     alternates: { canonical: `/us/${slug}/${salary}/` },
   };
 }

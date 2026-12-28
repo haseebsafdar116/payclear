@@ -35,11 +35,12 @@ export default function MethodologyPage() {
       </section>
 
       <section className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-7 space-y-4">
-        <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">🇺🇸 United States ({TAX_YEAR_US})</h2>
+        <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">🇺🇸 United States (2026 &amp; {TAX_YEAR_US})</h2>
         <ul className="list-disc pl-5 space-y-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-          <li><strong>Standard Deduction:</strong> Single $16,100 · Married Filing Jointly $32,200 · Head of Household $24,150.</li>
-          <li><strong>Federal Income Tax:</strong> Progressive 7-bracket schedule (10%, 12%, 22%, 24%, 32%, 35%, 37%).</li>
-          <li><strong>FICA (W-2):</strong> 6.2% Social Security (capped at $184,500) + 1.45% Medicare (+0.9% Additional Medicare over $200,000 single / $250,000 MFJ). 1099 contractors double the base SS/Medicare rates.</li>
+          <li><strong>2027 Standard Deduction (IRS Rev. Proc. 2026-35):</strong> Single $16,600 · Married Filing Jointly $33,200 · Head of Household $24,925.</li>
+          <li><strong>2026 Standard Deduction (IRS Rev. Proc. 2025-32):</strong> Single $16,100 · Married Filing Jointly $32,200 · Head of Household $24,150.</li>
+          <li><strong>Federal Income Tax:</strong> Progressive 7-bracket schedule (10%, 12%, 22%, 24%, 32%, 35%, 37%) with interactive 2026/2027 year switching.</li>
+          <li><strong>FICA (W-2):</strong> 6.2% Social Security + 1.45% Medicare (+0.9% Additional Medicare over $200,000 single / $250,000 MFJ). 1099 contractors double the base SS/Medicare rates.</li>
           <li><strong>State Income Tax:</strong> Models all 50 states + DC, distinguishing zero-tax states (TX, FL, WA, NV, NH, SD, TN, AK, WY), flat-tax states, and progressive states.</li>
           <li><strong>Official Reference:</strong> <a href="https://www.irs.gov/filing/federal-income-tax-rates-and-brackets" target="_blank" rel="noopener noreferrer" className="text-emerald-600 dark:text-emerald-400 hover:underline">IRS Federal Tax Brackets</a></li>
         </ul>

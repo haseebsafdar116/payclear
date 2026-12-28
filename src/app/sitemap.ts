@@ -6,6 +6,7 @@ import {
   UK_SALARY_TIERS,
   US_COMBO_SALARIES,
   US_HOURLY_RATES,
+  US_SALARY_TIERS,
 } from "@/lib/seoData";
 import { US_STATES } from "@/lib/usTax";
 
@@ -27,6 +28,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/uk/salaries/",
     "/uk/hourly/",
     "/us/paycheck-calculator/",
+    "/us/salaries/",
     "/us/100k-salary-by-state/",
     "/us/states/",
     "/us/hourly/",
@@ -49,6 +51,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: now,
     changeFrequency: "monthly" as const,
     priority: 0.75,
+  }));
+
+  const usSalaryRoutes = US_SALARY_TIERS.map((amt) => ({
+    url: `${SITE_URL}/us/salary/${amt}-after-tax/`,
+    lastModified: now,
+    changeFrequency: "monthly" as const,
+    priority: 0.85,
   }));
 
   const usStateRoutes = US_STATES.map((st) => ({
@@ -81,6 +90,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...coreRoutes,
     ...ukSalaryRoutes,
     ...ukHourlyRoutes,
+    ...usSalaryRoutes,
     ...usStateRoutes,
     ...usHourlyRoutes,
     ...usComboRoutes,

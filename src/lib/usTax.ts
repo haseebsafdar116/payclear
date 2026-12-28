@@ -1,4 +1,5 @@
 export type USFilingStatus = "single" | "married" | "head";
+export type USTaxYear = "2026" | "2027";
 
 export interface USStateTaxInfo {
   code: string;
@@ -64,40 +65,84 @@ export const US_STATES: USStateTaxInfo[] = [
   { code: "WY", slug: "wyoming", name: "Wyoming", rate: 0, type: "none", note: "No state personal income tax.", avgSalary: 61000 },
 ];
 
-export const US_STANDARD_DEDUCTION: Record<USFilingStatus, number> = {
-  single: 16100,
-  married: 32200,
-  head: 24150,
+export const US_STANDARD_DEDUCTION_BY_YEAR: Record<USTaxYear, Record<USFilingStatus, number>> = {
+  "2026": {
+    single: 16100,
+    married: 32200,
+    head: 24150,
+  },
+  "2027": {
+    single: 16600,
+    married: 33200,
+    head: 24925,
+  },
 };
 
-const FEDERAL_BRACKETS: Record<USFilingStatus, { limit: number; rate: number }[]> = {
-  single: [
-    { limit: 12400, rate: 0.1 },
-    { limit: 50400, rate: 0.12 },
-    { limit: 105700, rate: 0.22 },
-    { limit: 201775, rate: 0.24 },
-    { limit: 256225, rate: 0.32 },
-    { limit: 640600, rate: 0.35 },
-    { limit: Infinity, rate: 0.37 },
-  ],
-  married: [
-    { limit: 24800, rate: 0.1 },
-    { limit: 100800, rate: 0.12 },
-    { limit: 211400, rate: 0.22 },
-    { limit: 403550, rate: 0.24 },
-    { limit: 512450, rate: 0.32 },
-    { limit: 768700, rate: 0.35 },
-    { limit: Infinity, rate: 0.37 },
-  ],
-  head: [
-    { limit: 17700, rate: 0.1 },
-    { limit: 67450, rate: 0.12 },
-    { limit: 105700, rate: 0.22 },
-    { limit: 201750, rate: 0.24 },
-    { limit: 256200, rate: 0.32 },
-    { limit: 640600, rate: 0.35 },
-    { limit: Infinity, rate: 0.37 },
-  ],
+export const US_STANDARD_DEDUCTION: Record<USFilingStatus, number> = US_STANDARD_DEDUCTION_BY_YEAR["2027"];
+
+const FEDERAL_BRACKETS_BY_YEAR: Record<
+  USTaxYear,
+  Record<USFilingStatus, { limit: number; rate: number }[]>
+> = {
+  "2026": {
+    single: [
+      { limit: 12400, rate: 0.1 },
+      { limit: 50400, rate: 0.12 },
+      { limit: 105700, rate: 0.22 },
+      { limit: 201775, rate: 0.24 },
+      { limit: 256225, rate: 0.32 },
+      { limit: 640600, rate: 0.35 },
+      { limit: Infinity, rate: 0.37 },
+    ],
+    married: [
+      { limit: 24800, rate: 0.1 },
+      { limit: 100800, rate: 0.12 },
+      { limit: 211400, rate: 0.22 },
+      { limit: 403550, rate: 0.24 },
+      { limit: 512450, rate: 0.32 },
+      { limit: 768700, rate: 0.35 },
+      { limit: Infinity, rate: 0.37 },
+    ],
+    head: [
+      { limit: 17700, rate: 0.1 },
+      { limit: 67450, rate: 0.12 },
+      { limit: 105700, rate: 0.22 },
+      { limit: 201750, rate: 0.24 },
+      { limit: 256200, rate: 0.32 },
+      { limit: 640600, rate: 0.35 },
+      { limit: Infinity, rate: 0.37 },
+    ],
+  },
+  // Official IRS Rev. Proc. 2026-35 (IR-2026-133)
+  "2027": {
+    single: [
+      { limit: 12800, rate: 0.1 },
+      { limit: 52025, rate: 0.12 },
+      { limit: 109125, rate: 0.22 },
+      { limit: 208325, rate: 0.24 },
+      { limit: 264550, rate: 0.32 },
+      { limit: 661375, rate: 0.35 },
+      { limit: Infinity, rate: 0.37 },
+    ],
+    married: [
+      { limit: 25600, rate: 0.1 },
+      { limit: 104050, rate: 0.12 },
+      { limit: 218250, rate: 0.22 },
+      { limit: 416650, rate: 0.24 },
+      { limit: 529100, rate: 0.32 },
+      { limit: 793650, rate: 0.35 },
+      { limit: Infinity, rate: 0.37 },
+    ],
+    head: [
+      { limit: 18250, rate: 0.1 },
+      { limit: 69650, rate: 0.12 },
+      { limit: 109100, rate: 0.22 },
+      { limit: 208300, rate: 0.24 },
+      { limit: 264550, rate: 0.32 },
+      { limit: 661350, rate: 0.35 },
+      { limit: Infinity, rate: 0.37 },
+    ],
+  },
 };
 
 export interface USTaxInput {
@@ -107,6 +152,7 @@ export interface USTaxInput {
   k401Percent: number;
   annualHealthDeduction: number;
   isSelfEmployed?: boolean;
+  taxYear?: USTaxYear;
 }
 
 export interface USTaxBandRow {
@@ -144,10 +190,11 @@ export function calculateUSTax(input: USTaxInput): USTaxResult {
   const healthDeduction = Math.max(0, input.annualHealthDeduction);
   const preTaxDeductions = k401Contribution + healthDeduction;
 
-  const standardDeduction = US_STANDARD_DEDUCTION[input.filingStatus];
+  const year: USTaxYear = input.taxYear ?? "2027";
+  const standardDeduction = US_STANDARD_DEDUCTION_BY_YEAR[year][input.filingStatus];
   const taxableIncome = Math.max(0, gross - preTaxDeductions - standardDeduction);
 
-  const brackets = FEDERAL_BRACKETS[input.filingStatus];
+  const brackets = FEDERAL_BRACKETS_BY_YEAR[year][input.filingStatus];
   let remaining = taxableIncome;
   let prev = 0;
   let federalTax = 0;

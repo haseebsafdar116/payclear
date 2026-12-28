@@ -48,6 +48,7 @@ export function Footer() {
             </h3>
             <ul className="space-y-2 text-sm text-slate-600 dark:text-slate-300">
               <li><Link href="/us/paycheck-calculator/" className="hover:text-emerald-600 transition-colors">US Paycheck Calculator</Link></li>
+              <li><Link href="/us/salaries/" className="hover:text-emerald-600 transition-colors">US Salaries After Tax</Link></li>
               <li><Link href="/us/100k-salary-by-state/" className="hover:text-emerald-600 transition-colors">$100k by State Ranking</Link></li>
               <li><Link href="/us/hourly/" className="hover:text-emerald-600 transition-colors">US Hourly to Salary</Link></li>
               <li><Link href="/us/states/" className="hover:text-emerald-600 transition-colors">All 50 State Tax Pages</Link></li>

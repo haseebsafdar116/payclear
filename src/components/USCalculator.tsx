@@ -7,6 +7,7 @@ import {
   calculateUSTax,
   US_STATES,
   type USFilingStatus,
+  type USTaxYear,
 } from "@/lib/usTax";
 import {
   divideByFrequency,
@@ -45,6 +46,7 @@ export function USCalculator({
   const [k401Percent, setK401Percent] = useState<number>(6);
   const [annualHealth, setAnnualHealth] = useState<number>(2400);
   const [isSelfEmployed, setIsSelfEmployed] = useState<boolean>(false);
+  const [taxYear, setTaxYear] = useState<USTaxYear>("2027");
   const [frequency, setFrequency] = useState<PayFrequency>("biweekly");
   const [copied, setCopied] = useState(false);
 
@@ -60,8 +62,9 @@ export function USCalculator({
         k401Percent,
         annualHealthDeduction: annualHealth,
         isSelfEmployed,
+        taxYear,
       }),
-    [annualGross, stateCode, filingStatus, k401Percent, annualHealth, isSelfEmployed]
+    [annualGross, stateCode, filingStatus, k401Percent, annualHealth, isSelfEmployed, taxYear]
   );
 
   const div = (val: number) => divideByFrequency(val, frequency, hoursPerWeek);
@@ -93,6 +96,10 @@ export function USCalculator({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
+    try {
+      const w = window as unknown as { gtag?: (...args: unknown[]) => void };
+      w.gtag?.("event", "share_calculation", { country: "US", state: stateCode, salary: Math.round(annualGross) });
+    } catch {}
   };
 
   return (
@@ -110,7 +117,7 @@ export function USCalculator({
                   US Income Details
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  2026 Federal + {result.stateInfo.name}
+                  {taxYear} Federal + {result.stateInfo.name}
                 </p>
               </div>
             </div>
@@ -243,6 +250,28 @@ export function USCalculator({
             </div>
           </div>
 
+          {/* Tax Year Switcher (2026 / 2027) */}
+          <div className="mb-4">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              IRS Tax Year
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              {(["2027", "2026"] as const).map((yr) => (
+                <button
+                  key={yr}
+                  onClick={() => setTaxYear(yr)}
+                  className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                    taxYear === yr
+                      ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                      : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
+                  }`}
+                >
+                  {yr} {yr === "2027" ? "(Latest)" : ""}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {/* Employment Type */}
           <div className="grid grid-cols-2 gap-2 mb-4">
             <button
@@ -326,7 +355,13 @@ export function USCalculator({
 
               <div className="flex items-center gap-2 no-print">
                 <button
-                  onClick={() => typeof window !== "undefined" && window.print()}
+                  onClick={() => {
+                    try {
+                      const w = window as unknown as { gtag?: (...args: unknown[]) => void };
+                      w.gtag?.("event", "print_pdf", { country: "US", state: stateCode });
+                    } catch {}
+                    if (typeof window !== "undefined") window.print();
+                  }}
                   title="Print or Save as PDF"
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:border-emerald-400 transition-colors cursor-pointer"
                 >

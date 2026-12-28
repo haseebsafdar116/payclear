@@ -29,7 +29,7 @@ export function HomeCalculatorHub() {
                 : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
             }`}
           >
-            🇺🇸 US Paycheck (2026)
+            🇺🇸 US Paycheck (2027)
           </button>
         </div>
 

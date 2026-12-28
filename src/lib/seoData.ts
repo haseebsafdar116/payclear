@@ -1,7 +1,7 @@
 export const SITE_URL = "https://payclear-flax.vercel.app";
 export const SITE_NAME = "PayClear";
 export const TAX_YEAR_UK = "2026/27";
-export const TAX_YEAR_US = "2026";
+export const TAX_YEAR_US = "2027";
 export const LAST_VERIFIED = "December 2026";
 
 export const UK_SALARY_TIERS = [

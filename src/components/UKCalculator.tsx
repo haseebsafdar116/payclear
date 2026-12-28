@@ -99,6 +99,10 @@ export function UKCalculator({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
+    try {
+      const w = window as unknown as { gtag?: (...args: unknown[]) => void };
+      w.gtag?.("event", "share_calculation", { country: "UK", region, salary: Math.round(annualGross) });
+    } catch {}
   };
 
   return (
