@@ -79,6 +79,14 @@ export default async function USStateSalaryComboPage({
     annualHealthDeduction: 0,
   });
 
+  const caCompare = calculateUSTax({
+    annualGross: amount,
+    stateCode: "CA",
+    filingStatus: "single",
+    k401Percent: 0,
+    annualHealthDeduction: 0,
+  });
+
   const faqs = [
     {
       question: `How much is ${formatUSD(amount)} a year after tax in ${st.name}?`,
@@ -155,6 +163,39 @@ export default async function USStateSalaryComboPage({
       />
 
       <USCalculator initialSalary={amount} initialStateCode={st.code} />
+
+      {/* Unique State Comparison Strip (helps indexing & user decisions) */}
+      <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-5">
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            {st.name} vs Texas (0% Tax Benchmark)
+          </p>
+          <p className="text-xl font-extrabold text-slate-900 dark:text-white tabular-nums mt-1">
+            {st.type === "none"
+              ? "Same — $0 state income tax"
+              : `${formatUSD(Math.abs(txCompare.takeHomePay - res.takeHomePay))}/yr less in ${st.name}`}
+          </p>
+          <p className="text-xs text-slate-500 mt-1 tabular-nums">
+            Texas take-home on {formatUSD(amount)}: {formatUSD(txCompare.takeHomePay)}/yr ({formatUSD(txCompare.takeHomePay / 26)} biweekly)
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-5">
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            {st.name} vs California (High-Tax Benchmark)
+          </p>
+          <p className="text-xl font-extrabold text-slate-900 dark:text-white tabular-nums mt-1">
+            {st.code === "CA"
+              ? "California baseline shown above"
+              : res.takeHomePay >= caCompare.takeHomePay
+              ? `${formatUSD(res.takeHomePay - caCompare.takeHomePay)}/yr more in ${st.name}`
+              : `${formatUSD(caCompare.takeHomePay - res.takeHomePay)}/yr less in ${st.name}`}
+          </p>
+          <p className="text-xs text-slate-500 mt-1 tabular-nums">
+            California take-home on {formatUSD(amount)}: {formatUSD(caCompare.takeHomePay)}/yr ({formatUSD(caCompare.takeHomePay / 26)} biweekly)
+          </p>
+        </div>
+      </section>
 
       <section className="space-y-4">
         <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">

@@ -38,8 +38,8 @@ export async function generateMetadata({
     annualHealthDeduction: 0,
   });
   return {
-    title: `${formatUSD(rate)}/hr After Tax (${TAX_YEAR_US}) — ${formatUSD(res.takeHomePay / 12)}/mo`,
-    description: `${formatUSD(rate)} an hour is ${formatUSD(gross)}/yr gross or ${formatUSD(res.takeHomePay / 12)}/month (${formatUSD(res.takeHomePay / 26)} bi-weekly) after federal & FICA taxes.`,
+    title: `${formatUSD(rate)}/hr After Taxes (${TAX_YEAR_US}) — ${formatUSD(res.takeHomePay)}/yr`,
+    description: `${formatUSD(rate)} an hour is ${formatUSD(res.takeHomePay)}/yr, ${formatUSD(res.takeHomePay / 12)}/mo, or ${formatUSD(res.takeHomePay / 26)} biweekly after taxes.`,
     alternates: { canonical: `/us/hourly/${slug}/` },
   };
 }
@@ -72,12 +72,16 @@ export default async function USHourlyDetailPage({
 
   const faqs = [
     {
-      question: `${formatUSD(rate)} an hour is how much a month after taxes?`,
-      answer: `Working 40 hours/week (2,080 hrs/year), ${formatUSD(rate)} an hour equals ${formatUSD(annualGross)} gross per year. In a 0% state-tax state (like Texas or Florida), your take-home pay is about ${formatUSD(res.takeHomePay / 12)} per month (${formatUSD(res.takeHomePay / 26)} bi-weekly) after Federal and FICA taxes. In California, it is roughly ${formatUSD(caRes.takeHomePay / 12)}/month.`,
+      question: `${formatUSD(rate)} an hour is how much a year after taxes?`,
+      answer: `Working full-time (40 hours/week, 52 weeks/year = 2,080 hours), ${formatUSD(rate)} per hour equals ${formatUSD(annualGross)} gross per year. In a 0% state-tax state (like Texas, Florida, or Washington), net take-home pay is roughly ${formatUSD(res.takeHomePay)}/year after Federal and FICA taxes (vs about ${formatUSD(caRes.takeHomePay)}/year in California).`,
     },
     {
-      question: `What is the annual salary for ${formatUSD(rate)} per hour?`,
-      answer: `${formatUSD(rate)} per hour full-time (40 hours/week, 52 weeks/year) equals ${formatUSD(annualGross)} per year before taxes. After Federal and FICA taxes, net annual take-home is about ${formatUSD(res.takeHomePay)} in a no-income-tax state.`,
+      question: `${formatUSD(rate)} an hour is how much a month after taxes?`,
+      answer: `After Federal and FICA taxes in a no-income-tax state, ${formatUSD(rate)} an hour leaves approximately ${formatUSD(res.takeHomePay / 12)} per month in your bank account. In California, monthly take-home is roughly ${formatUSD(caRes.takeHomePay / 12)}.`,
+    },
+    {
+      question: `${formatUSD(rate)} an hour is how much biweekly after taxes?`,
+      answer: `Paid every two weeks (26 paychecks/year), ${formatUSD(rate)} an hour comes out to about ${formatUSD(res.takeHomePay / 26)} biweekly after taxes in a 0% state-tax state (around ${formatUSD(caRes.takeHomePay / 26)} biweekly in California).`,
     },
   ];
 
@@ -122,20 +126,20 @@ export default async function USHourlyDetailPage({
           🇺🇸 US Hourly Breakdown · {TAX_YEAR_US}
         </span>
         <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-          {formatUSD(rate)} an Hour Is How Much a Month &amp; Year After Taxes?
+          {formatUSD(rate)} an Hour After Taxes: Yearly, Monthly &amp; Biweekly
         </h1>
       </div>
 
       <DirectAnswerCard
         headline={`${formatUSD(rate)}/hr Take-Home Summary (${TAX_YEAR_US})`}
-        answer={`At 40 hours/week, ${formatUSD(rate)} an hour equals ${formatUSD(annualGross)} per year gross. In a 0% state-tax state (Texas, Florida, Washington), you keep approximately ${formatUSD(res.takeHomePay / 12)} per month (${formatUSD(res.takeHomePay / 26)} bi-weekly or ${formatUSD(res.takeHomePay)} per year) after Federal and FICA taxes.`}
+        answer={`At 40 hours/week, ${formatUSD(rate)} an hour equals ${formatUSD(annualGross)} gross per year. In a 0% state-tax state (Texas, Florida, Washington), you keep approximately ${formatUSD(res.takeHomePay)}/year, ${formatUSD(res.takeHomePay / 12)}/month, or ${formatUSD(res.takeHomePay / 26)} biweekly after Federal and FICA taxes.`}
         sourceLabel="IRS.gov"
         sourceUrl="https://www.irs.gov/filing/federal-income-tax-rates-and-brackets"
         stats={[
-          { label: "Annual Gross", value: formatUSD(annualGross) },
-          { label: "Monthly Net (0% State)", value: formatUSD(res.takeHomePay / 12), accent: true },
-          { label: "Bi-Weekly Net", value: formatUSD(res.takeHomePay / 26), accent: true },
-          { label: "Eff. Tax Rate", value: formatPercent(res.effectiveTaxRate) },
+          { label: "Yearly Net", value: formatUSD(res.takeHomePay), accent: true },
+          { label: "Monthly Net", value: formatUSD(res.takeHomePay / 12), accent: true },
+          { label: "Biweekly Net", value: formatUSD(res.takeHomePay / 26) },
+          { label: "California Net/yr", value: formatUSD(caRes.takeHomePay) },
         ]}
       />
 
